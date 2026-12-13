@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Jejak Waktu di Jalan Dempo, Kelurahan Oro-oro Dowo, Kota Malang. Cerita ruang, sejarah, dan perubahan kawasan.">
+  <title>Jejak Waktu di Jalan Dempo | Malang</title>
+  <link rel="icon" href="logo-ub.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ===== LOGO UNIVERSITAS BRAWIJAYA ===== */
+    .brand .brand-logo {
+      width: auto; height: 46px; flex: none;
+      object-fit: contain; display: block;
+      background: none; border-radius: 0; padding: 0;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,.45));
+    }
+    .footer-brand .brand-logo { height: 52px; }
+
+    /* ===== HERO: FOTO LATAR ===== */
+    #beranda.hero {
+      background:
+        linear-gradient(180deg, rgba(10,14,20,.55) 0%, rgba(10,14,20,.45) 40%, rgba(10,14,20,.8) 100%),
+        url("hero-dempo.jpg") center 62% / cover no-repeat !important;
+    }
+    #beranda.hero::before,
+    #beranda.hero::after { display: none !important; }
+    #beranda .hero-grid { display: none !important; }
+    #beranda .hero-content,
+    #beranda .hero-note { position: relative; z-index: 2; }
+
+    /* ===== VIDEO PEMBUKA (sebelum "Membaca kawasan") ===== */
+    .video-intro { background: #0f1626; padding: 72px 24px; }
+    .video-intro .video-wrap { max-width: 960px; margin: 0 auto; }
+    .video-intro video {
+      display: block; width: 100%; aspect-ratio: 16 / 9;
+      border-radius: 16px; background: #000;
+      box-shadow: 0 18px 50px rgba(0,0,0,.45);
+    }
+    .video-intro .video-caption {
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      margin-top: 14px; color: #9fb0c8; font: 600 11px 'DM Sans', sans-serif; letter-spacing: .14em;
+    }
+    @media (max-width: 640px) { .video-intro { padding: 44px 16px; } }
+
+    /* ===== TEKS "SEBUAH JALAN, BERAGAM CERITA" ===== */
+    .intro-story { margin-top: 28px; padding-top: 22px; border-top: 1px solid rgba(0,0,0,.12); }
+    .intro-story h3 { font-family: 'Playfair Display', serif; font-size: 1.35rem; margin: 0 0 12px; }
+    .intro-story p { font-size: .95rem; line-height: 1.75; margin: 0 0 12px; }
+
+
+    /* ===== CERITA TITIK (muncul saat diklik) ===== */
+    .point-list { align-self: start; }
+    .story-card {
+      margin: 6px 0 14px; padding: 20px 22px; border-radius: 14px;
+      background: rgba(0,0,0,.04); border-left: 4px solid #2dff9a;
+      animation: storyIn .35s ease;
+    }
+    .story-card[hidden] { display: none; }
+    .story-card p { font-size: .95rem; line-height: 1.75; margin: 0 0 12px; }
+    .story-card p:last-child { margin-bottom: 0; }
+    .story-card .story-video {
+      display: block; width: auto; max-width: 100%; max-height: 440px;
+      margin: 4px auto 16px; border-radius: 12px; background: #0f1626;
+    }
+    .point .arrow { transition: transform .25s; }
+    .point.open .arrow { transform: rotate(90deg); }
+    @keyframes storyIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .story-card { animation: none; } }
+
+    /* ===== ARSIP VISUAL (GALERI) ===== */
+    .gallery-card .gallery-img {
+      display: block; width: 100%; aspect-ratio: 4 / 3;
+      object-fit: cover; border-radius: 14px; background: #1b1b16;
+      transition: transform .4s ease;
+    }
+    .gallery-card:hover .gallery-img { transform: scale(1.02); }
+
+    /* ===== PETA ===== */
+    #map, #storyMap {
+      width: 100%; height: 520px !important; min-height: 520px;
+      border-radius: 16px; z-index: 1; background: #0f1626; position: relative;
+    }
+    .leaflet-container img,
+    .leaflet-container .leaflet-tile,
+    .leaflet-container .leaflet-marker-icon,
+    .leaflet-container .leaflet-marker-shadow {
+      max-width: none !important;
+      max-height: none !important;
+      width: auto;
+      height: auto;
+    }
+    .leaflet-container .leaflet-tile { width: 256px; height: 256px; }
+    .leaflet-container { font-family: 'DM Sans', sans-serif; }
+
+    /* Tema gelap: hanya lapisan tile */
+    .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(200deg) brightness(.92) contrast(.95) saturate(.55);
+    }
+
+    .route-line { filter: drop-shadow(0 0 6px rgba(45,255,154,.9)); }
+    .map-pin {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: #2dff9a; border: 3px solid #0f1626;
+      box-shadow: 0 0 0 3px rgba(45,255,154,.35), 0 0 14px rgba(45,255,154,.9);
+    }
+    .num-pin {
+      width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+      background: #2dff9a; color: #0f1626; font: 700 13px 'DM Sans', sans-serif;
+      border: 3px solid #0f1626; box-shadow: 0 0 0 3px rgba(45,255,154,.35), 0 0 14px rgba(45,255,154,.9);
+      transition: transform .2s, background .2s;
+    }
+    .num-pin.active { transform: scale(1.3); background: #fff; }
+    .street-label {
+      background: rgba(15,22,38,.85); color: #eafff4; border: 1px solid #2dff9a;
+      border-radius: 999px; padding: 4px 12px; font: 600 12px 'DM Sans', sans-serif;
+      letter-spacing: .08em; box-shadow: none;
+    }
+    .street-label::before { display: none; }
+    .leaflet-control-attribution { background: rgba(15,22,38,.75) !important; color: #9fb0c8 !important; }
+    .leaflet-control-attribution a { color: #2dff9a !important; }
+
+    /* ===== POPUP FOTO (kecil) ===== */
+    .leaflet-popup-content-wrapper { background: #162036; color: #eafff4; padding: 0; overflow: hidden; border-radius: 12px; }
+    .leaflet-popup-tip { background: #162036; }
+    .leaflet-popup-content { margin: 0 !important; width: 220px !important; }
+    .leaflet-popup-close-button { color: #fff !important; text-shadow: 0 1px 6px rgba(0,0,0,.8); z-index: 5; }
+    .leaflet-container .pop-img {
+      display: block; width: 220px !important; height: 150px !important;
+      max-width: none !important; max-height: none !important;
+      object-fit: cover; object-position: center; background: #0f1626;
+    }
+    .pop-empty {
+      width: 220px; height: 150px; display: grid; place-items: center; text-align: center;
+      background: #0f1626; color: #7f90ad; font: 500 11px 'DM Sans', sans-serif; padding: 10px;
+    }
+    .pop-body { padding: 9px 12px 11px; }
+    .pop-body .pop-no { color: #2dff9a; font: 700 10px 'DM Sans', sans-serif; letter-spacing: .14em; }
+    .pop-body .pop-title { margin: 1px 0 0; font: 700 14px 'DM Sans', sans-serif; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <header class="site-header">
+    <a class="brand" href="#beranda">
+      <img class="brand-logo" src="logo-ub.png" alt="Logo Universitas Brawijaya"
+           onerror="this.outerHTML='<span class=&quot;brand-mark&quot;>UB</span>'">
+      <span>JEJAK DEMPO<small>GIS FOR STORYTELLING · MALANG</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+    <nav id="nav">
+      <a href="#beranda">Beranda</a><a href="#kawasan">Kawasan</a><a href="#peta">Peta interaktif</a>
+      <a href="#cerita">Titik cerita</a><a href="#temuan">Temuan</a><a href="#referensi">Referensi</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="beranda">
+      <div class="hero-grid"></div>
+      <div class="hero-content reveal">
+        <p class="eyebrow"><span></span> GIS FOR STORYTELLING · KOTA MALANG</p>
+        <h1>Jejak Waktu<br><em>di Jalan Dempo</em></h1>
+        <p class="hero-lead">Menelusuri cerita, ruang, dan perubahan sebuah koridor di Oro-oro Dowo, Kota Malang.</p>
+        <div class="hero-meta"><span>Kelurahan Oro-oro Dowo</span><i></i><span>Kecamatan Klojen</span><i></i><span>65119</span></div>
+        <div class="hero-actions"><a class="button button-light" href="#video">Mulai menjelajah <span>↘</span></a><a class="text-link" href="#peta">Lihat peta kawasan ↗</a></div>
+      </div>
+      <div class="hero-note">SEBUAH ARSIP RUANG<br>01 — MALANG, JAWA TIMUR</div>
+    </section>
+
+    <section class="video-intro" id="video">
+      <div class="video-wrap reveal">
+        <video controls playsinline preload="metadata" poster="video-pembuka.jpg" aria-label="Video pembuka Jejak Waktu di Jalan Dempo">
+          <source src="video-pembuka.mp4" type="video/mp4">
+          Browser kamu tidak mendukung pemutaran video.
+        </video>
+        <div class="video-caption"><span>VIDEO PEMBUKA</span><span>JEJAK WAKTU DI JALAN DEMPO</span></div>
+      </div>
+    </section>
+
+    <section class="section intro-section" id="kawasan">
+      <div class="section-kicker reveal"><span>01 / KAWASAN</span><span class="kicker-line"></span><span>MEMBACA TEMPAT</span></div>
+      <div class="intro-layout">
+        <div class="intro-heading reveal">
+          <h2>Membaca<br><em>kawasan</em></h2>
+          <p class="muted">Sebuah jalan bukan sekadar jalur untuk berpindah. Ia menyimpan aktivitas, ingatan, dan perubahan yang membentuk wajah kota.</p>
+
+          <div class="intro-story">
+            <h3>Sebuah Jalan, Beragam Cerita</h3>
+            <p>Di balik suasana perkotaan Kota Malang, Jalan Dempo menyimpan cerita yang tidak hanya berkaitan dengan bangunan dan jalan, tetapi juga perjalanan sejarah, pendidikan, kehidupan masyarakat, dan perkembangan aktivitas perkotaan.</p>
+            <p>Kawasan ini menjadi bagian dari perjalanan perkembangan Kota Malang, yang mengalami perubahan dari lingkungan perkotaan pada masa kolonial hingga menjadi kawasan dengan beragam fungsi seperti yang dapat dijumpai saat ini.</p>
+          </div>
+        </div>
+        <div class="intro-copy reveal">
+          <h3>Profil kawasan</h3>
+          <p>Jalan Dempo berada di Kelurahan Oro-oro Dowo, Kecamatan Klojen, Kota Malang, Jawa Timur (kode pos 65119). Kawasan ini menjadi ruang untuk mengamati hubungan antara lingkungan terbangun, aktivitas warga, dan dinamika perkotaan.</p>
+          <p>Halaman ini disusun sebagai dokumentasi visual dan spasial. Informasi sejarah yang lebih spesifik dapat ditambahkan setelah diverifikasi melalui observasi lapangan, arsip, atau sumber tepercaya.</p>
+          <div class="facts"><div><b>Lokasi</b><span>Jalan Dempo</span></div><div><b>Kelurahan</b><span>Oro-oro Dowo</span></div><div><b>Kecamatan</b><span>Klojen</span></div><div><b>Kota</b><span>Malang, Jawa Timur</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="map-section" id="peta">
+      <div class="section-kicker reveal"><span>02 / ORIENTASI</span><span class="kicker-line"></span><span>PETA KAWASAN</span></div>
+      <div class="map-heading reveal"><h2>Temukan<br><em>Jalan Dempo</em></h2></div>
+      <div class="map-frame reveal">
+        <div id="map"></div>
+        <div class="map-caption"><span>LOKASI STUDI · ORO-ORO DOWO, KLOJEN</span><a href="https://www.google.com/maps/place/Jl.+Dempo,+Oro-oro+Dowo,+Kec.+Klojen,+Kota+Malang,+Jawa+Timur+65119/@-7.9692304,112.6208032,19z/data=!4m6!3m5!1s0x2dd62829cf17efc3:0xbb41b2843b45d374!8m2!3d-7.969319!4d112.6212367!16s%2Fg%2F12lvqtz3d" target="_blank" rel="noopener">Buka di Google Maps ↗</a></div>
+      </div>
+    </section>
+
+    <section class="section story-section" id="cerita">
+      <div class="section-kicker reveal"><span>03 / PETA INTERAKTIF</span><span class="kicker-line"></span><span>RUANG YANG BERCERITA</span></div>
+      <div class="story-top reveal"><h2>Lima titik,<br><em>lima cerita</em></h2></div>
+      <div class="story-layout">
+        <div class="story-visual reveal">
+          <div id="storyMap"></div>
+          <div class="visual-caption"><span>GAMBAR 01</span><span>RUTE PENELUSURAN JALAN DEMPO</span></div>
+        </div>
+        <div class="point-list reveal">
+          <button class="point active" data-point="0"><span class="point-no">01</span><span><b>Sekolah</b></span><span class="arrow">↗</span></button>
+          <button class="point" data-point="1"><span class="point-no">02</span><span><b>RTH</b></span><span class="arrow">↗</span></button>
+          <button class="point" data-point="2"><span class="point-no">03</span><span><b>Monumen Singa</b></span><span class="arrow">↗</span></button>
+          <button class="point" data-point="3"><span class="point-no">04</span><span><b>Permukiman</b></span><span class="arrow">↗</span></button>
+          <button class="point" data-point="4"><span class="point-no">05</span><span><b>Perdagangan Kuliner</b></span><span class="arrow">↗</span></button>
+        </div>
+      </div>
+
+      <div class="gallery-heading reveal"><div><span class="eyebrow">ARSIP VISUAL</span><h3>Fragmen dari kawasan</h3></div></div>
+      <div class="gallery">
+        <figure class="gallery-card reveal">
+          <img class="gallery-img" src="foto-01.jpg" alt="Kondisi permukaan jalan dan trotoar yang retak dan bertambal di Jalan Dempo" loading="lazy">
+          <figcaption><b>01 / Kondisi permukaan jalan</b><span>Permukaan trotoar dan tepi jalan yang retak serta bertambal.</span></figcaption>
+        </figure>
+        <figure class="gallery-card reveal">
+          <img class="gallery-img" src="foto-02.jpg" alt="Lubang di tepi jalan dengan batu dan tanah terlihat di samping kerb" loading="lazy">
+          <figcaption><b>02 / Tepi jalan berlubang</b><span>Aspal terkelupas di samping kerb sehingga batu dan tanah terlihat.</span></figcaption>
+        </figure>
+        <figure class="gallery-card reveal">
+          <img class="gallery-img" src="foto-03.jpg" alt="Ruas Jalan Dempo yang rindang dengan pohon palem dan papan larangan PKL" loading="lazy">
+          <figcaption><b>03 / Koridor hijau</b><span>Ruas jalan yang rindang oleh deretan pohon palem, dengan papan larangan PKL di sisi kanan.</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section findings" id="temuan">
+      <div class="section-kicker reveal"><span>04 / CATATAN LAPANGAN</span><span class="kicker-line"></span><span>MEMBACA POLA</span></div>
+      <div class="findings-head reveal"><h2>Apa yang terlihat<br><em>dari ruang?</em></h2></div>
+      <div class="finding-grid">
+        <article class="finding-card reveal"><span>01</span><h3>Karakter ruang</h3><p>Tuliskan karakter fisik kawasan, seperti bentuk jalan, bangunan, vegetasi, dan elemen ruang publik.</p></article>
+        <article class="finding-card reveal"><span>02</span><h3>Aktivitas kawasan</h3><p>Catat aktivitas yang ditemukan, waktu pengamatan, serta hubungan antara pengguna dan ruang.</p></article>
+        <article class="finding-card reveal"><span>03</span><h3>Perubahan & memori</h3><p>Masukkan cerita perubahan kawasan berdasarkan sumber yang jelas atau wawancara yang dapat dipertanggungjawabkan.</p></article>
+      </div>
+      <div class="quote-panel reveal"><span class="quote-mark">“</span><p>Setiap sudut kota menyimpan cerita. Peta membantu kita menemukan lokasinya, sementara pengamatan membantu kita memahami maknanya.</p><small>CATATAN PENELUSURAN · JALAN DEMPO</small></div>
+    </section>
+
+    <section class="references" id="referensi">
+      <div class="section-kicker reveal"><span>05 / RUJUKAN</span><span class="kicker-line"></span><span>DAFTAR PUSTAKA</span></div>
+      <div class="ref-layout"><h2>Jejak sumber<br><em>dan data</em></h2><div class="ref-content"><ol>
+        <li>Google. (2026). <em>Google Maps: Jl. Dempo, Oro-oro Dowo, Klojen, Kota Malang.</em> Diakses pada 12/14/2026.</li>
+        <li>OpenStreetMap contributors. (2026). <em>OpenStreetMap.</em> https://www.openstreetmap.org</li>
+        <li>Survei Primer 2026</li>
+      </ol></div></div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="#beranda">
+      <img class="brand-logo" src="logo-ub.png" alt="Logo Universitas Brawijaya"
+           onerror="this.outerHTML='<span class=&quot;brand-mark&quot;>UB</span>'">
+      <span>JEJAK DEMPO<small>GIS FOR STORYTELLING · MALANG</small></span>
+    </a>
+    <p>Dokumentasi ruang dan cerita Jalan Dempo, Kota Malang.</p>
+    <a href="#beranda" class="back-top">KEMBALI KE ATAS ↑</a>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      if (typeof L === 'undefined') {
+        console.error('Leaflet gagal dimuat. Cek koneksi internet.');
+        return;
+      }
+
+      const center = [-7.969319, 112.6212367];
+
+      // Jalur Jalan Dempo (koordinat perkiraan, rapikan dengan klik peta)
+      const dempoRoute = [
+        [-7.968725, 112.620115],
+        [-7.969010, 112.620700],
+        [-7.969319, 112.621237],
+        [-7.969620, 112.621800],
+        [-7.969913, 112.622359]
+      ];
+
+      // Lima titik cerita. Urutan sama dengan tombol di daftar.
+      // pos     = koordinat (tempel koordinatmu yang sudah dirapikan)
+      // foto    = nama file gambar (di folder yang sama dengan index.html)
+      // posisi  = bagian foto yang ditampilkan di kotak popup (x y), default 'center'
+      const points = [
+        { name: 'Sekolah',             pos: [-7.968752, 112.620131], cerita: ["Kawasan Dempo juga memiliki cerita yang erat kaitannya dengan perkembangan pendidikan di Kota Malang. Salah satu institusi yang menjadi bagian penting dari identitas kawasan adalah SMA Katolik Santo Albertus, yang lebih dikenal dengan nama SMAK Dempo.", "Sejarah sekolah ini dimulai pada tahun 1936. Pada saat itu, para imam dan biarawan Ordo Karmel memiliki gagasan untuk mendirikan sekolah menengah di Kota Malang. Gagasan tersebut diwujudkan melalui pendirian Rooms Katholiek Algemene Middelbare School (RKAMS) Santo Albertus.", "Berdasarkan catatan sejarah sekolah, pendirian dilakukan pada 11 Mei 1936 dan sekolah mulai beroperasi pada 1 Agustus 1936. Pada masa awalnya, kegiatan pendidikan menggunakan bahasa Belanda sebagai bahasa pengantar.", "Perjalanan sekolah ini kemudian menghadapi masa yang sulit ketika Jepang menduduki Indonesia. Pada tahun 1942, gedung sekolah di Jalan Talang digunakan sebagai markas Angkatan Udara Balatentara Jepang. Akibatnya, kegiatan pendidikan terpaksa dihentikan hingga tahun 1946.", "Setelah Indonesia merdeka, sekolah mulai kembali menjalankan kegiatan pendidikan. Namun, proses pemulihannya tidak berlangsung secara langsung di gedung semula. Sekolah sempat menggunakan beberapa lokasi lain di Kota Malang sebelum akhirnya kembali menempati gedung di Jalan Talang setelah dilakukan perbaikan.", "Pada tahun 1947, sekolah mulai menerima siswa perempuan. Perubahan ini menjadi bagian dari perkembangan lembaga pendidikan tersebut, yang sebelumnya merupakan sekolah khusus laki-laki. Sekitar tahun 1948, sekolah mulai dikenal dengan nama SMA Katolik Santo Albertus.", "Hingga sekarang, sekolah ini dikenal masyarakat dengan nama SMA Dempo. Nama tersebut berkaitan dengan lokasinya yang berada di ujung Jalan Dempo, meskipun alamat gedung sekolahnya berada di Jalan Talang Nomor 1.", "Keberadaan SMA Dempo tidak hanya memberikan fungsi pendidikan bagi masyarakat, tetapi juga menjadi bagian dari identitas lingkungan. Selama puluhan tahun, aktivitas sekolah telah menghadirkan berbagai interaksi dan pergerakan manusia yang memengaruhi kehidupan kawasan."], foto: 'titik-1.jpg', posisi: 'center' },
+        { name: 'RTH',                 pos: [-7.968948, 112.620555], cerita: ["Di tengah lingkungan perkotaan yang dipenuhi bangunan dan berbagai aktivitas manusia, keberadaan ruang terbuka hijau menjadi salah satu unsur penting dalam menciptakan keseimbangan lingkungan. Taman tidak hanya berfungsi sebagai penghias kota, tetapi juga menjadi ruang yang memberikan kesempatan bagi masyarakat untuk beristirahat, berinteraksi, dan menikmati suasana lingkungan.", "Salah satu ruang terbuka yang memiliki cerita perkembangan di kawasan Dempo adalah Taman Dempo. Taman Dempo memiliki perjalanan yang menarik karena keberadaannya berkaitan dengan upaya pemerintah kota dalam memperbaiki kualitas ruang terbuka hijau. "," Pada 23 Desember 2017, Pemerintah Kota Malang meresmikan hasil revitalisasi Taman Dempo. Peresmian dilakukan oleh Wali Kota Malang saat itu, Moch. Anton. Program revitalisasi tersebut merupakan bagian dari upaya mempercantik taman kota dan meningkatkan kualitas lingkungan. Menariknya, penataan Taman Dempo juga memperoleh dukungan melalui program Corporate Social Responsibility (CSR) dari para alumni SMAK Santo Albertus atau SMA Dempo. Keterlibatan alumni sekolah dalam penataan taman memperlihatkan adanya hubungan antara institusi pendidikan dan lingkungan sekitarnya.", "Taman tidak hanya menjadi fasilitas yang dibangun pemerintah, tetapi juga menjadi ruang yang memperoleh perhatian dari komunitas yang memiliki keterikatan dengan kawasan tersebut.Setelah revitalisasi, Taman Dempo memiliki tampilan yang lebih tertata dengan elemen tanaman hias, penghijauan, dan fasilitas dekoratif. Keberadaan taman ini semakin memperkuat karakter visual kawasan dan memberikan suasana yang berbeda dari lingkungan terbangun di sekitarnya."], foto: 'titik-2.jpg', posisi: 'center' },
+        { name: 'Monumen Singa',       pos: [-7.969291, 112.621151], cerita: ["Salah satu elemen yang paling menarik perhatian ketika mengenal Taman Dempo adalah keberadaan dua patung singa yang berada di area taman. Kedua patung tersebut menjadi elemen visual yang memberikan ciri khas tersendiri bagi lingkungan sekitarnya.", "Patung singa tersebut menjadi pengingat akan keterkaitan Malang dengan Kerajaan Singhasari yang berkembang pada abad ke-13. Nama Singhasari sendiri memiliki unsur kata singha yang berarti singa. ","Simbol singa juga pernah digunakan dalam lambang Gemeente Malang pada masa pemerintahan kolonial, yang diperkenalkan pada tahun 1921. Hal ini menunjukkan bahwa singa telah lama menjadi bagian dari simbol sejarah Kota Malang. Selain berkaitan dengan sejarah, singa juga identik dengan julukan Arema, yaitu Singo Edan, yang menjadi representasi semangat dan kebanggaan masyarakat Malang terhadap klub sepak bola Arema. Simbol tersebut mencerminkan keberanian, kekuatan, dan semangat kebersamaan yang melekat pada identitas masyarakat setempat. Taman Dempo sendiri diresmikan pada 23 Desember 2017 setelah melalui proses revitalisasi yang dilakukan melalui kolaborasi Pemerintah Kota Malang dengan SMAK Dempo dan para alumninya."," Dalam penataan tersebut, dua patung singa dihadirkan sebagai ikon utama taman. Karya tersebut dibuat oleh seniman lokal bernama Syaifudin Zuhri. Kini, patung singa Taman Dempo tidak hanya berfungsi sebagai elemen estetika ruang publik, tetapi juga menjadi penanda identitas kawasan. Keberadaannya memperlihatkan bagaimana unsur sejarah dan budaya lokal dapat dihadirkan melalui penataan ruang kota. Dengan demikian, Taman Dempo menjadi ruang yang tidak hanya memberikan kenyamanan bagi masyarakat, tetapi juga menyimpan cerita tentang sejarah dan kebanggaan Kota Malang."], foto: 'titik-3.jpg', posisi: 'center' },
+        { name: 'Permukiman',          pos: [-7.969424, 112.621392], cerita: ["Salah satu cerita paling menarik dari Jalan Dempo berasal dari sebuah rumah yang terletak di Jalan Dempo Nomor 13. Rumah ini bukan sekadar bangunan tempat tinggal, melainkan memiliki keterkaitan dengan perjalanan seorang tokoh nasionalis, yaitu Doel Arnowo." , "Doel Arnowo merupakan tokoh pergerakan nasional yang memiliki peran penting dalam sejarah politik dan pemerintahan di Jawa Timur. Kiprahnya memperlihatkan keterlibatan masyarakat dalam perjuangan kemerdekaan serta perkembangan kehidupan politik Indonesia.", " Menurut penuturan sejarawan FX Domini BB Hera dalam kegiatan napak tilas sejarah yang diberitakan TIMES Indonesia, rumah Doel Arnowo di Jalan Dempo 13 menjadi salah satu ruang yang menyimpan jejak pergerakan nasionalis di Malang.", " Rumah tersebut menjadi ruang pertemuan dan diskusi informal. Di dalam lingkungan rumah yang bersifat domestik, berbagai gagasan dan pemikiran politik dapat dipertukarkan. Hal ini menunjukkan bahwa perjuangan tidak selalu berlangsung di tempat-tempat resmi, tetapi juga dapat berkembang melalui hubungan sosial dan pertemuan antartokoh. Menariknya, rumah di Jalan Dempo 15 milik Soetopo yang berada di sebelahnya juga memiliki keterkaitan dengan cerita pergerakan. Pada 1969, jenazah Soe Hok Gie dan Idhan Lubis sempat disemayamkan di rumah keluarga Soetopo, Jalan Dempo 15.", " Kedekatan lokasi kedua rumah tersebut memperlihatkan bagaimana suatu lingkungan permukiman dapat menjadi bagian dari jaringan sosial dan sejarah yang lebih luas. Kisah ini memberikan perspektif berbeda dalam melihat permukiman. Sebuah rumah yang pada awalnya dipahami sebagai ruang privat ternyata dapat memiliki nilai sejarah yang penting bagi masyarakat luas."], foto: 'titik-4.jpg', posisi: 'center' },
+        { name: 'Perdagangan Kuliner', pos: [-7.969652, 112.621827], cerita: ["Selain memiliki cerita sejarah dan pendidikan, Jalan Dempo juga dapat dipahami melalui aktivitas ekonomi yang berlangsung di sepanjang kawasan. Keberadaan kegiatan perdagangan dan kuliner menjadi salah satu unsur yang memperlihatkan dinamika kehidupan perkotaan. Aktivitas perdagangan merupakan bagian penting dalam perkembangan suatu kawasan. Kegiatan jual beli tidak hanya memenuhi kebutuhan masyarakat, tetapi juga membentuk hubungan antara ruang, manusia, dan kegiatan ekonomi. ","Di lingkungan Jalan Dempo, aktivitas perdagangan dan kuliner dapat dilihat sebagai bagian dari pemanfaatan ruang yang mendukung kebutuhan penghuni maupun pengunjung kawasan. Keberadaan tempat usaha menciptakan aktivitas yang berlangsung sepanjang hari, bergantung pada jenis usaha dan waktu operasionalnya.","Perdagangan dan kuliner juga memiliki hubungan dengan fungsi ruang lainnya. Keberadaan permukiman menciptakan kebutuhan terhadap barang dan jasa, sedangkan aktivitas pendidikan dapat menghadirkan kelompok pengguna yang membutuhkan berbagai fasilitas pendukung. ","Hubungan tersebut memperlihatkan bahwa fungsi ruang dalam suatu kawasan tidak berdiri sendiri. Setiap fungsi memiliki keterkaitan yang dapat saling mendukung dan menciptakan aktivitas perkotaan yang lebih dinamis."], foto: 'titik-5.jpg', posisi: 'center 60%' }
+      ];
+
+      const allMaps = [];
+
+      function buildMap(id) {
+        const m = L.map(id, { scrollWheelZoom: false }).setView(center, 18);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(m);
+
+        L.polyline(dempoRoute, { color: '#2dff9a', weight: 14, opacity: .25, lineCap: 'round', lineJoin: 'round', className: 'route-line' }).addTo(m);
+        const line = L.polyline(dempoRoute, { color: '#2dff9a', weight: 5, lineCap: 'round', lineJoin: 'round', className: 'route-line' }).addTo(m);
+
+        L.tooltip({ permanent: true, direction: 'top', className: 'street-label', offset: [0, -6] })
+          .setLatLng(center).setContent('JL. DEMPO').addTo(m);
+
+        m.fitBounds(line.getBounds(), { padding: [60, 60] });
+
+        // Klik peta untuk melihat koordinat (hapus blok ini kalau sudah selesai merapikan)
+        m.on('click', e => {
+          const c = `[${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}]`;
+          console.log(c);
+          L.popup().setLatLng(e.latlng).setContent(c).openOn(m);
+        });
+
+        allMaps.push({ map: m, line });
+        return m;
+      }
+
+      // ----- Peta orientasi -----
+      const map = buildMap('map');
+      const pin = L.divIcon({ className: '', html: '<div class="map-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
+      L.marker(dempoRoute[0], { icon: pin }).addTo(map).bindPopup('<div class="pop-body"><div class="pop-title">Awal Jalan Dempo</div></div>');
+      L.marker(dempoRoute[dempoRoute.length - 1], { icon: pin }).addTo(map).bindPopup('<div class="pop-body"><div class="pop-title">Ujung Jalan Dempo</div><div class="pop-no">MENUJU JL. BESAR IJEN</div></div>');
+
+      // ----- Peta lima titik cerita -----
+      const storyMap = buildMap('storyMap');
+
+      function popupHTML(p, i) {
+        const no = String(i + 1).padStart(2, '0');
+        const img = `<img class="pop-img" src="${p.foto}" alt="${p.name}" style="object-position:${p.posisi || 'center'}"
+          onerror="this.outerHTML='<div class=&quot;pop-empty&quot;>Foto belum ada<br>(${p.foto})</div>'">`;
+        return `${img}<div class="pop-body"><div class="pop-no">TITIK ${no}</div><div class="pop-title">${p.name}</div></div>`;
+      }
+
+      // Kartu cerita: dibuat sekali, disisipkan tepat di bawah tombol masing-masing
+      const pointBtns = [...document.querySelectorAll('.point')];
+      const cards = points.map((p, i) => {
+        const card = document.createElement('div');
+        card.className = 'story-card';
+        card.hidden = true;
+        card.id = 'story-' + i;
+        const vid = p.video
+          ? `<video class="story-video" controls playsinline preload="none" poster="${p.poster || ''}"><source src="${p.video}" type="video/mp4"></video>`
+          : '';
+        card.innerHTML = vid + p.cerita.map(t => `<p>${t}</p>`).join('');
+        pointBtns[i].insertAdjacentElement('afterend', card);
+        pointBtns[i].setAttribute('aria-expanded', 'false');
+        pointBtns[i].setAttribute('aria-controls', card.id);
+        return card;
+      });
+
+      // open = true membuka cerita; false menutup semua
+      function highlight(i, open = true) {
+        document.querySelectorAll('.num-pin').forEach((el, k) => el.classList.toggle('active', open && k === i));
+        pointBtns.forEach((el, k) => {
+          const on = open && k === i;
+          el.classList.toggle('active', on);
+          el.classList.toggle('open', on);
+          el.setAttribute('aria-expanded', String(on));
+          if (!on) { const v = cards[k].querySelector('video'); if (v) v.pause(); }
+          cards[k].hidden = !on;
+        });
+      }
+
+      const markers = points.map((p, i) => {
+        const icon = L.divIcon({ className: '', html: `<div class="num-pin">${i + 1}</div>`, iconSize: [30, 30], iconAnchor: [15, 15] });
+        const mk = L.marker(p.pos, { icon }).addTo(storyMap)
+          .bindPopup(popupHTML(p, i), { maxWidth: 220, minWidth: 220, autoPanPadding: [30, 30] });
+        mk.on('click', () => highlight(i));
+        return mk;
+      });
+
+      pointBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.point);
+          if (btn.classList.contains('open')) { highlight(i, false); return; }
+          highlight(i);
+          storyMap.flyTo(points[i].pos, 19, { duration: .8 });
+          setTimeout(() => markers[i].openPopup(), 850);
+        });
+      });
+
+      // Awalnya semua cerita tertutup
+      highlight(-1, false);
+
+      // ----- Perbaiki ukuran peta -----
+      function fixSizes() {
+        allMaps.forEach(({ map: m, line }) => {
+          m.invalidateSize();
+          m.fitBounds(line.getBounds(), { padding: [60, 60] });
+        });
+      }
+      window.addEventListener('load', () => { fixSizes(); setTimeout(fixSizes, 400); setTimeout(fixSizes, 1200); });
+      window.addEventListener('resize', () => allMaps.forEach(({ map: m }) => m.invalidateSize()));
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(entries => {
+          entries.forEach(en => { if (en.isIntersecting) setTimeout(() => allMaps.forEach(({ map: m }) => m.invalidateSize()), 450); });
+        }, { threshold: 0.1 });
+        ['map', 'storyMap'].forEach(id => io.observe(document.getElementById(id)));
+      }
+    })();
+  </script>
+</body>
+</html>
