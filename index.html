@@ -72,6 +72,35 @@
     @keyframes storyIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .story-card { animation: none; } }
 
+    /* ===== USULAN PENGEMBANGAN ===== */
+    .usulan-intro { max-width: 820px; margin: 0 0 44px; }
+    .usulan-intro h3 { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin: 0 0 16px; }
+    .usulan-intro p { font-size: 1rem; line-height: 1.8; margin: 0 0 14px; }
+    .usulan-list { border-top: 1px solid rgba(0,0,0,.14); }
+    .usulan-item {
+      display: grid; grid-template-columns: minmax(220px, 1fr) 2fr; gap: 12px 48px;
+      padding: 34px 0; border-bottom: 1px solid rgba(0,0,0,.14);
+    }
+    .usulan-item .usulan-no { font: 700 12px 'DM Sans', sans-serif; letter-spacing: .16em; color: #1f8a5b; }
+    .usulan-item h4 { font-family: 'Playfair Display', serif; font-size: 1.35rem; line-height: 1.3; margin: 6px 0 0; }
+    .usulan-item p { font-size: .98rem; line-height: 1.8; margin: 0 0 14px; }
+    .usulan-item p:last-child { margin-bottom: 0; }
+    @media (max-width: 760px) { .usulan-item { grid-template-columns: 1fr; padding: 26px 0; } }
+
+    /* ===== ANGGOTA ===== */
+    .team-head { margin-bottom: 32px; }
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px; }
+    .team-card { margin: 0; }
+    .team-photo {
+      position: relative; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden;
+      background: linear-gradient(160deg, #162036, #0f1626); display: grid; place-items: center;
+    }
+    .team-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .team-initials { font: 700 2.2rem 'Playfair Display', serif; color: #2dff9a; letter-spacing: .05em; }
+    .team-card figcaption { padding-top: 14px; }
+    .team-card figcaption b { display: block; font: 700 .98rem/1.35 'DM Sans', sans-serif; }
+    .team-card figcaption span { display: block; margin-top: 4px; font: 500 .82rem 'DM Sans', sans-serif; letter-spacing: .06em; opacity: .7; }
+
     /* ===== ARSIP VISUAL (GALERI) ===== */
     .gallery-card .gallery-img {
       display: block; width: 100%; aspect-ratio: 4 / 3;
@@ -154,7 +183,7 @@
     <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false">☰</button>
     <nav id="nav">
       <a href="#beranda">Beranda</a><a href="#kawasan">Kawasan</a><a href="#peta">Peta interaktif</a>
-      <a href="#cerita">Titik cerita</a><a href="#temuan">Temuan</a><a href="#referensi">Referensi</a>
+      <a href="#cerita">Titik cerita</a><a href="#usulan">Usulan</a><a href="#anggota">Anggota</a><a href="#referensi">Referensi</a>
     </nav>
   </header>
 
@@ -254,24 +283,82 @@
       </div>
     </section>
 
-    <section class="section findings" id="temuan">
-      <div class="section-kicker reveal"><span>04 / CATATAN LAPANGAN</span><span class="kicker-line"></span><span>MEMBACA POLA</span></div>
-      <div class="findings-head reveal"><h2>Apa yang terlihat<br><em>dari ruang?</em></h2></div>
-      <div class="finding-grid">
-        <article class="finding-card reveal"><span>01</span><h3>Karakter ruang</h3><p>Tuliskan karakter fisik kawasan, seperti bentuk jalan, bangunan, vegetasi, dan elemen ruang publik.</p></article>
-        <article class="finding-card reveal"><span>02</span><h3>Aktivitas kawasan</h3><p>Catat aktivitas yang ditemukan, waktu pengamatan, serta hubungan antara pengguna dan ruang.</p></article>
-        <article class="finding-card reveal"><span>03</span><h3>Perubahan & memori</h3><p>Masukkan cerita perubahan kawasan berdasarkan sumber yang jelas atau wawancara yang dapat dipertanggungjawabkan.</p></article>
+    <section class="section findings" id="usulan">
+      <div class="section-kicker reveal"><span>04 / USULAN</span><span class="kicker-line"></span><span>ARAHAN PENGEMBANGAN</span></div>
+      <div class="findings-head reveal"><h2>Usulan<br><em>pengembangan</em></h2></div>
+
+      <div class="usulan-intro reveal">
+        <h3>Membangun Kawasan yang Lebih Nyaman, Tertata, dan Berkarakter</h3>
+        <p>Jalan Dempo memiliki berbagai potensi yang dapat dikembangkan melalui peningkatan kualitas infrastruktur, penataan ruang publik, pengelolaan lingkungan, serta pelestarian identitas kawasan.</p>
+        <p>Berdasarkan hasil pengamatan terhadap kondisi eksisting, diperlukan arahan pengembangan yang mampu menjawab permasalahan sekaligus mempertahankan karakteristik yang telah terbentuk. Pengembangan kawasan diarahkan untuk menciptakan lingkungan yang lebih nyaman bagi masyarakat, meningkatkan kualitas ruang publik, serta memperkuat identitas Jalan Dempo sebagai bagian dari kawasan perkotaan Kota Malang.</p>
       </div>
+
+      <div class="usulan-list">
+        <article class="usulan-item reveal">
+          <div><span class="usulan-no">A</span><h4>Peningkatan Kualitas Infrastruktur Jalan dan Pedestrian Taman Dempo</h4></div>
+          <div>
+            <p>Kualitas infrastruktur merupakan salah satu aspek penting dalam menciptakan lingkungan perkotaan yang nyaman dan aman. Berdasarkan hasil pengamatan, ditemukan kerusakan pada bagian jalan di sisi kawasan serta kondisi permukaan jalur di area Taman Dempo yang tidak rata. Kondisi tersebut dapat mengurangi kenyamanan pengguna, khususnya masyarakat yang melakukan aktivitas berjalan kaki.</p>
+            <p>Pengembangan kawasan perlu diarahkan pada perbaikan bagian jalan yang mengalami kerusakan serta pemerataan kembali permukaan jalur pedestrian di area taman. Perbaikan sebaiknya menggunakan material perkerasan yang sesuai dengan fungsi dan kondisi lingkungan. Selain itu, perlu diperhatikan kesinambungan jalur pedestrian agar dapat digunakan dengan nyaman oleh berbagai kelompok masyarakat, termasuk anak-anak, lansia, dan penyandang disabilitas. Melalui peningkatan kualitas infrastruktur tersebut, diharapkan pergerakan masyarakat di kawasan Jalan Dempo dapat berlangsung dengan lebih aman, nyaman, dan mudah diakses.</p>
+          </div>
+        </article>
+        <article class="usulan-item reveal">
+          <div><span class="usulan-no">B</span><h4>Revitalisasi dan Optimalisasi Taman Dempo</h4></div>
+          <div>
+            <p>Taman Dempo merupakan salah satu ruang terbuka publik yang memiliki potensi untuk mendukung aktivitas sosial dan rekreasi masyarakat. Keberadaan vegetasi, elemen dekoratif, serta patung singa menjadikan taman ini memiliki karakter visual yang cukup kuat. Meskipun demikian, hasil observasi menunjukkan adanya beberapa kondisi yang perlu diperbaiki, seperti sampah di area taman, permukaan jalur yang tidak rata, dan kerusakan pada elemen dekoratif berupa pot tanaman, serta air mancur yang tidak berfungsi.</p>
+            <p>Oleh karena itu, pengembangan Taman Dempo perlu diarahkan pada peningkatan kualitas lingkungan dan pemeliharaan fasilitas secara menyeluruh. Perbaikan dapat dilakukan melalui penggantian atau perbaikan pot dan air mancur yang rusak, pemeliharaan tanaman, serta pembersihan taman secara rutin. Penyediaan tempat sampah pada titik yang mudah dijangkau juga diperlukan untuk mendukung pengelolaan kebersihan lingkungan. Selain perbaikan fisik, fungsi taman sebagai ruang interaksi sosial perlu tetap dipertahankan. Penataan fasilitas dan vegetasi diharapkan mampu menciptakan suasana taman yang lebih nyaman sehingga dapat dimanfaatkan masyarakat untuk beristirahat, bersantai, dan melakukan berbagai aktivitas sosial.</p>
+          </div>
+        </article>
+        <article class="usulan-item reveal">
+          <div><span class="usulan-no">C</span><h4>Penguatan Identitas dan Karakter Visual Kawasan</h4></div>
+          <div>
+            <p>Jalan Dempo memiliki sejumlah elemen yang dapat menjadi pembentuk identitas kawasan, seperti keberadaan patung singa, vegetasi, Taman Dempo, dan bangunan yang memiliki nilai sejarah. Elemen-elemen tersebut memberikan karakter tersendiri yang membedakan kawasan Dempo dengan lingkungan perkotaan lainnya.</p>
+            <p>Pengembangan kawasan perlu memperhatikan keberadaan elemen-elemen tersebut agar karakter visual yang telah terbentuk dapat dipertahankan. Salah satu upaya yang dapat dilakukan adalah melalui pemeliharaan landmark patung singa dan penataan vegetasi di sekitar taman maupun lingkungan jalan. Selain itu, keselarasan antara elemen dekoratif, pot tanaman, dan fasilitas ruang publik juga perlu diperhatikan agar lingkungan terlihat lebih tertata.</p>
+            <p>Penguatan identitas kawasan juga dapat dilakukan melalui penyediaan papan informasi dan penanda lokasi yang memperkenalkan objek-objek penting di sekitar Jalan Dempo. Dengan demikian, kawasan tidak hanya memiliki kualitas visual yang baik, tetapi juga mempunyai identitas yang lebih mudah dikenali oleh masyarakat maupun pengunjung.</p>
+          </div>
+        </article>
+      </div>
+
       <div class="quote-panel reveal"><span class="quote-mark">“</span><p>Setiap sudut kota menyimpan cerita. Peta membantu kita menemukan lokasinya, sementara pengamatan membantu kita memahami maknanya.</p><small>CATATAN PENELUSURAN · JALAN DEMPO</small></div>
     </section>
 
+    <section class="section team-section" id="anggota">
+      <div class="section-kicker reveal"><span>05 / ANGGOTA</span><span class="kicker-line"></span><span>TIM PENYUSUN</span></div>
+      <div class="team-head reveal"><h2>Tim<br><em>penyusun</em></h2></div>
+      <div class="team-grid">
+        <figure class="team-card reveal">
+          <div class="team-photo"><span class="team-initials">RP</span><img src="anggota-1.jpg" alt="Foto Riri Mane Bua'tasik Possedo" loading="lazy" onerror="this.remove()"></div>
+          <figcaption><b>Riri Mane Bua'tasik Possedo</b><span>265060607111047</span></figcaption>
+        </figure>
+        <figure class="team-card reveal">
+          <div class="team-photo"><span class="team-initials">DS</span><img src="anggota-2.jpg" alt="Foto Defina Rifda Sofania" loading="lazy" onerror="this.remove()"></div>
+          <figcaption><b>Defina Rifda Sofania</b><span>265060601111023</span></figcaption>
+        </figure>
+        <figure class="team-card reveal">
+          <div class="team-photo"><span class="team-initials">NA</span><img src="anggota-3.jpg" alt="Foto Nadya Fania Anjani" loading="lazy" onerror="this.remove()"></div>
+          <figcaption><b>Nadya Fania Anjani</b><span>265060601111026</span></figcaption>
+        </figure>
+        <figure class="team-card reveal">
+          <div class="team-photo"><span class="team-initials">IK</span><img src="anggota-4.jpg" alt="Foto Indah Kusumaningtyas" loading="lazy" onerror="this.remove()"></div>
+          <figcaption><b>Indah Kusumaningtyas</b><span>265060601111028</span></figcaption>
+        </figure>
+        <figure class="team-card reveal">
+          <div class="team-photo"><span class="team-initials">MN</span><img src="anggota-5.jpg" alt="Foto Mutiara Chelsy Catleya Noor" loading="lazy" onerror="this.remove()"></div>
+          <figcaption><b>Mutiara Chelsy Catleya Noor</b><span>265060607111061</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="references" id="referensi">
-      <div class="section-kicker reveal"><span>05 / RUJUKAN</span><span class="kicker-line"></span><span>DAFTAR PUSTAKA</span></div>
+      <div class="section-kicker reveal"><span>06 / RUJUKAN</span><span class="kicker-line"></span><span>DAFTAR PUSTAKA</span></div>
       <div class="ref-layout"><h2>Jejak sumber<br><em>dan data</em></h2><div class="ref-content"><ol>
         <li>Google. (2026). <em>Google Maps: Jl. Dempo, Oro-oro Dowo, Klojen, Kota Malang.</em> Diakses pada 12/14/2026.</li>
         <li>OpenStreetMap contributors. (2026). <em>OpenStreetMap.</em> https://www.openstreetmap.org</li>
         <li>MapTiler. (2026). <em>MapTiler Streets (Dark).</em> https://www.maptiler.com</li>
         <li>Esri. (2026). <em>World Street Map dan World Imagery.</em> https://www.arcgis.com</li>
+        <li>Pemerintah Kota Malang. (2026). <em>Revitalisasi Taman Dempo selesai, Wali Kota Malang hadir meresmikan.</em> Diakses pada 12/14/2026, dari <a href="https://malangkota.go.id/berita/revitalisasi-taman-dempo-selesai-wali-kota-malang-hadir-meresmikan/" target="_blank" rel="noopener">malangkota.go.id</a></li>
+        <li>Arema FC. (2026). <em>Menelusuri jejak singa di Taman Dempo: Simbol kejayaan di jantung Kota Malang.</em> Diakses pada 12/14/2026, dari <a href="https://aremafc.com/this-is-malang/menelusuri-jejak-singa-di-taman-dempo-simbol-kejayaan-di-jantung-kota-malang" target="_blank" rel="noopener">aremafc.com</a></li>
+        <li>TIMES Indonesia. (2026). <em>Dari Tugu Malang ke rumah Dempo: Jejak perjuangan Doel Arnowo.</em> Diakses pada 12/14/2026, dari <a href="https://timesindonesia.co.id/peristiwa-daerah/578583/dari-tugu-malang-ke-rumah-dempo-jejak-perjuangan-doel-arnowo" target="_blank" rel="noopener">timesindonesia.co.id</a></li>
+        <li><em>SMA Dempo Malang.</em> (2026). Diakses pada 12/14/2026, dari <a href="https://susyssn.wordpress.com/sma-dempo-malang/" target="_blank" rel="noopener">susyssn.wordpress.com</a></li>
         <li>Survei Primer 2026</li>
       </ol></div></div>
     </section>
