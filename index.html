@@ -97,8 +97,8 @@
     .leaflet-container .leaflet-tile { width: 256px; height: 256px; }
     .leaflet-container { font-family: 'DM Sans', sans-serif; }
 
-    /* Tema gelap: hanya lapisan tile */
-    .leaflet-tile-pane {
+    /* Tema gelap: hanya untuk lapisan peta jalan (bukan satelit) */
+    .leaflet-tile-pane .dark-tiles {
       filter: invert(100%) hue-rotate(200deg) brightness(.92) contrast(.95) saturate(.55);
     }
 
@@ -243,6 +243,14 @@
           <img class="gallery-img" src="foto-03.jpg" alt="Ruas Jalan Dempo yang rindang dengan pohon palem dan papan larangan PKL" loading="lazy">
           <figcaption><b>03 / Koridor hijau</b><span>Ruas jalan yang rindang oleh deretan pohon palem, dengan papan larangan PKL di sisi kanan.</span></figcaption>
         </figure>
+        <figure class="gallery-card reveal">
+          <img class="gallery-img" src="foto-04.jpg" alt="Air mancur bertingkat bertuliskan SMA Dempo di tengah taman yang kering, retak, dan tidak terawat" loading="lazy">
+          <figcaption><b>04 / Air mancur tak terawat</b><span>Tempat air mancur yang tidak terawat dan tidak berfungsi sebagaimana mestinya.</span></figcaption>
+        </figure>
+        <figure class="gallery-card reveal">
+          <img class="gallery-img" src="foto-05.jpg" alt="Pot besar di tengah taman yang pecah dan rusak parah, ditumbuhi tanaman liar" loading="lazy">
+          <figcaption><b>05 / Pot taman rusak</b><span>Properti pot besar di tengah taman terlihat mengalami kerusakan yang parah.</span></figcaption>
+        </figure>
       </div>
     </section>
 
@@ -262,6 +270,8 @@
       <div class="ref-layout"><h2>Jejak sumber<br><em>dan data</em></h2><div class="ref-content"><ol>
         <li>Google. (2026). <em>Google Maps: Jl. Dempo, Oro-oro Dowo, Klojen, Kota Malang.</em> Diakses pada 12/14/2026.</li>
         <li>OpenStreetMap contributors. (2026). <em>OpenStreetMap.</em> https://www.openstreetmap.org</li>
+        <li>MapTiler. (2026). <em>MapTiler Streets (Dark).</em> https://www.maptiler.com</li>
+        <li>Esri. (2026). <em>World Street Map dan World Imagery.</em> https://www.arcgis.com</li>
         <li>Survei Primer 2026</li>
       </ol></div></div>
     </section>
@@ -309,15 +319,35 @@
         { name: 'Perdagangan Kuliner', pos: [-7.969652, 112.621827], cerita: ["Selain memiliki cerita sejarah dan pendidikan, Jalan Dempo juga dapat dipahami melalui aktivitas ekonomi yang berlangsung di sepanjang kawasan. Keberadaan kegiatan perdagangan dan kuliner menjadi salah satu unsur yang memperlihatkan dinamika kehidupan perkotaan. Aktivitas perdagangan merupakan bagian penting dalam perkembangan suatu kawasan. Kegiatan jual beli tidak hanya memenuhi kebutuhan masyarakat, tetapi juga membentuk hubungan antara ruang, manusia, dan kegiatan ekonomi. ","Di lingkungan Jalan Dempo, aktivitas perdagangan dan kuliner dapat dilihat sebagai bagian dari pemanfaatan ruang yang mendukung kebutuhan penghuni maupun pengunjung kawasan. Keberadaan tempat usaha menciptakan aktivitas yang berlangsung sepanjang hari, bergantung pada jenis usaha dan waktu operasionalnya.","Perdagangan dan kuliner juga memiliki hubungan dengan fungsi ruang lainnya. Keberadaan permukiman menciptakan kebutuhan terhadap barang dan jasa, sedangkan aktivitas pendidikan dapat menghadirkan kelompok pengguna yang membutuhkan berbagai fasilitas pendukung. ","Hubungan tersebut memperlihatkan bahwa fungsi ruang dalam suatu kawasan tidak berdiri sendiri. Setiap fungsi memiliki keterkaitan yang dapat saling mendukung dan menciptakan aktivitas perkotaan yang lebih dinamis."], foto: 'titik-5.jpg', posisi: 'center 60%' }
       ];
 
+      // ===== API KEY MAPTILER (gratis) =====
+      // Daftar di https://cloud.maptiler.com lalu tempel key-mu di bawah ini.
+      // Selama masih berisi tulisan ISI_..., peta memakai OpenStreetMap sebagai cadangan.
+      const MAPTILER_KEY = 'bkTCNU4mAhZ5agYdBdOo ';
+      const pakaiMaptiler = !MAPTILER_KEY.startsWith('ISI_');
+
       const allMaps = [];
 
       function buildMap(id) {
         const m = L.map(id, { scrollWheelZoom: false }).setView(center, 18);
 
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        // Peta dasar gelap yang detail. MapTiler jika key diisi, jika belum pakai OSM (dengan filter gelap).
+        const gelap = pakaiMaptiler
+          ? L.tileLayer('https://api.maptiler.com/maps/streets-v2-dark/256/{z}/{x}/{y}.png?key=' + MAPTILER_KEY, {
+              maxZoom: 19,
+              attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">&copy; OpenStreetMap contributors</a>'
+            })
+          : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              maxZoom: 19,
+              className: 'dark-tiles',
+              referrerPolicy: 'origin',
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            });
+        const satelit = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
           maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        }).addTo(m);
+          attribution: 'Tiles &copy; Esri &mdash; Esri, Maxar, Earthstar Geographics, dan GIS User Community'
+        });
+        gelap.addTo(m);
+        L.control.layers({ 'Peta gelap': gelap, 'Satelit': satelit }, null, { position: 'topright', collapsed: true }).addTo(m);
 
         L.polyline(dempoRoute, { color: '#2dff9a', weight: 14, opacity: .25, lineCap: 'round', lineJoin: 'round', className: 'route-line' }).addTo(m);
         const line = L.polyline(dempoRoute, { color: '#2dff9a', weight: 5, lineCap: 'round', lineJoin: 'round', className: 'route-line' }).addTo(m);
