@@ -375,6 +375,27 @@
   </footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- GARIS-KEDUA -->
+  <script>
+    if (typeof L !== 'undefined') {
+      const geser = [-0.000192, -0.000103]; // ±24 m ke barat daya (sisi Taman Dempo)
+      const garis2 = [
+        [-7.968725, 112.620115],
+        [-7.969010, 112.620700],
+        [-7.969319, 112.621237],
+        [-7.969620, 112.621800],
+        [-7.969913, 112.622359]
+      ].map(([lat, lng]) => [lat + geser[0], lng + geser[1]]);
+      L.Map.addInitHook(function () {
+        this.whenReady(() => {
+          const gaya = { color: '#2dff9a', lineCap: 'round', lineJoin: 'round', className: 'route-line' };
+          L.polyline(garis2, { ...gaya, weight: 14, opacity: .25 }).addTo(this);
+          L.polyline(garis2, { ...gaya, weight: 5 }).addTo(this);
+        });
+      });
+    }
+  </script>
+  
   <script src="script.js"></script>
   <script>
     (function () {
@@ -387,12 +408,13 @@
 
       // Jalur Jalan Dempo (koordinat perkiraan, rapikan dengan klik peta)
       const dempoRoute = [
-        [-7.968725, 112.620115],
-        [-7.969010, 112.620700],
-        [-7.969319, 112.621237],
-        [-7.969620, 112.621800],
-        [-7.969913, 112.622359]
+          [-7.968725, 112.620115],
+          [-7.969010, 112.620700],
+          [-7.969319, 112.621237],
+          [-7.969620, 112.621800],
+          [-7.969913, 112.622359]
       ];
+          
 
       // Lima titik cerita. Urutan sama dengan tombol di daftar.
       // pos     = koordinat (tempel koordinatmu yang sudah dirapikan)
@@ -539,6 +561,8 @@
         ['map', 'storyMap'].forEach(id => io.observe(document.getElementById(id)));
       }
     })();
+    
+
   </script>
 </body>
 </html>
